@@ -1,0 +1,12 @@
+body { background: #f4f7f5; }
+.barra { background: #1f6f50; }
+.card { border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 1rem; }
+.card-header { background: #e8f3ed; font-weight: 600; }
+.stat { font-size: 2rem; font-weight: 700; color: #1f6f50; }
+.table td, .table th { vertical-align: middle; }
+.badge-programada { background: #0d6efd; color: #fff; }
+.badge-atendida { background: #198754; color: #fff; }
+.badge-cancelada { background: #6c757d; color: #fff; }
+.badge-no { background: #dc3545; color: #fff; }
+.hero { background: linear-gradient(120deg, #1f6f50, #3fa37a); color: #fff; border-radius: .5rem; padding: 2.5rem; }
+@media print { nav, footer, .no-print { display: none !important; } }
