@@ -1,0 +1,8 @@
+# Variables locales con contraseñas
+.env
+
+# Log del correo simulado (recuperar.php)
+correos_enviados.log
+
+# Cuentas de prueba con contraseñas (se comparte por fuera de git)
+docs/LEEME.txt
