@@ -9,10 +9,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (trim($d[$c] ?? '') === '') $errores[] = "El campo $c es obligatorio.";
     if (($d['clave'] ?? '') !== ($d['clave2'] ?? '')) $errores[] = 'Las contraseñas no coinciden.';
     if (fila('SELECT id FROM usuarios WHERE usuario = ?', [$d['numero_documento'] ?? ''])) $errores[] = 'Ya existe una cuenta con ese documento.';
+    // I-09: si el documento ya tiene ficha, se exige que la fecha de nacimiento coincida para no tomar la cuenta de otro
+    $pexist = fila('SELECT id, usuario_id, fecha_nacimiento FROM pacientes WHERE numero_documento = ?', [$d['numero_documento'] ?? '']);
+    if ($pexist && $pexist['usuario_id'] === null && ($d['fecha_nacimiento'] ?? '') !== $pexist['fecha_nacimiento'])
+        $errores[] = 'Los datos no coinciden con el registro. Acérquese a admisiones.';
     if (!$errores) {
         db()->beginTransaction();
         $uid = ejecutar('INSERT INTO usuarios (usuario, correo, clave, rol_id, activo) VALUES (?, ?, ?, 1, 1)',
-            [$d['numero_documento'], $d['correo'], md5($d['clave'])]);
+            [$d['numero_documento'], $d['correo'], password_hash($d['clave'], PASSWORD_DEFAULT)]);
         $p = fila('SELECT id FROM pacientes WHERE numero_documento = ?', [$d['numero_documento']]);
         if ($p) {
             ejecutar('UPDATE pacientes SET usuario_id = ?, correo = ?, telefono = ?, direccion = ? WHERE id = ?',

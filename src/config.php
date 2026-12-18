@@ -11,7 +11,8 @@ define('APP_NOMBRE', 'Arrayanes Citas');
 define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
 define('DB_NAME', getenv('DB_NAME') ?: 'arrayanes');
 define('DB_USER', getenv('DB_USER') ?: 'root');
-define('DB_PASS', getenv('DB_PASS') ?: 'Arrayanes2021*');
+// I-13: la contraseña de la base no se escribe en el código; viene del entorno (.env)
+define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
 define('DB_DSN', getenv('DB_DSN') ?: 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4');
 define('RUTA_RESULTADOS', __DIR__ . '/uploads/resultados/');
 define('RUTA_CORREOS', __DIR__ . '/../correos_enviados.log'); // simulación del servidor de correo

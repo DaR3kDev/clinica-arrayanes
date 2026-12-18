@@ -2,13 +2,15 @@
 require_once __DIR__ . '/includes/auth.php';
 $titulo = 'Restablecer contraseña';
 $token = $_GET['token'] ?? '';
-$u = $token ? fila('SELECT id FROM usuarios WHERE token_recuperacion = ?', [$token]) : null;
-if (!$u) { flash('El enlace no es válido.', 'danger'); redirigir('login.php'); }
+// I-10: el token se busca por su hash y debe no haber vencido
+$u = $token ? fila('SELECT id FROM usuarios WHERE token_recuperacion = ? AND token_expira > ?', [hash('sha256', $token), date('Y-m-d H:i:s')]) : null;
+if (!$u) { flash('El enlace no es válido o ya venció.', 'danger'); redirigir('login.php'); }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (($_POST['clave'] ?? '') === '' || $_POST['clave'] !== ($_POST['clave2'] ?? '')) {
         $error = 'Las contraseñas no coinciden.';
     } else {
-        ejecutar('UPDATE usuarios SET clave = ?, token_recuperacion = NULL WHERE id = ?', [md5($_POST['clave']), $u['id']]);
+        // token de un solo uso: se borra al cambiar la contraseña
+        ejecutar('UPDATE usuarios SET clave = ?, token_recuperacion = NULL, token_expira = NULL WHERE id = ?', [password_hash($_POST['clave'], PASSWORD_DEFAULT), $u['id']]);
         flash('Contraseña actualizada. Ya puede ingresar.');
         redirigir('login.php');
     }
