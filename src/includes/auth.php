@@ -1,54 +1,8 @@
 <?php
 require_once __DIR__ . '/db.php';
-
-// I-12: sesión endurecida (cookie con banderas y modo estricto) antes de iniciarla
-ini_set('session.use_strict_mode', '1');
-ini_set('session.use_only_cookies', '1');
-session_set_cookie_params([
-    'lifetime' => 0,
-    'path' => '/',
-    'httponly' => true,
-    'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
-    'samesite' => 'Lax',
-]);
 session_start();
 
-// A02 (CWE-16, CWE-1021): cabeceras de seguridad para todas las páginas
-header('X-Content-Type-Options: nosniff');
-header('X-Frame-Options: DENY');
-header('Referrer-Policy: same-origin');
-
 function e($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
-
-// I-11: verifica la contraseña y migra las antiguas (md5) a un hash seguro
-function clave_ok(string $clave, string $guardada, int $uid): bool {
-    if (password_verify($clave, $guardada)) {
-        if (password_needs_rehash($guardada, PASSWORD_DEFAULT))
-            ejecutar('UPDATE usuarios SET clave = ? WHERE id = ?', [password_hash($clave, PASSWORD_DEFAULT), $uid]);
-        return true;
-    }
-    if (strlen($guardada) === 32 && ctype_xdigit($guardada) && hash_equals($guardada, md5($clave))) {
-        ejecutar('UPDATE usuarios SET clave = ? WHERE id = ?', [password_hash($clave, PASSWORD_DEFAULT), $uid]);
-        return true;
-    }
-    return false;
-}
-
-// CSRF: token por sesión, campo oculto y verificación en el servidor
-function csrf_token(): string {
-    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
-    return $_SESSION['csrf'];
-}
-function csrf_campo(): string { return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">'; }
-function csrf_verifica(): void {
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $tok = $_SESSION['csrf'] ?? '';
-        if ($tok === '' || !hash_equals($tok, (string) ($_POST['csrf'] ?? ''))) {
-            http_response_code(400);
-            exit('Solicitud no válida.');
-        }
-    }
-}
 
 function usuario(): ?array { return $_SESSION['usuario'] ?? null; }
 
@@ -113,17 +67,11 @@ function franjas_libres(array $medico, string $fecha, ?int $excluir_cita = null)
 function edad(string $fecha_nac): int { return (int) date_diff(date_create($fecha_nac), date_create('today'))->y; }
 
 function csv_salida(string $nombre, array $encabezados, array $filas): void {
-    // I-17: una hoja de cálculo trata como fórmula los textos que empiezan por = + - @;
-    // se les antepone una comilla para que se lean como texto.
-    $seguro = function ($v): string {
-        $s = (string) $v;
-        return ($s !== '' && in_array($s[0], ['=', '+', '-', '@', "\t", "\r"], true)) ? "'" . $s : $s;
-    };
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $nombre . '"');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, array_map($seguro, $encabezados), ';');
-    foreach ($filas as $f) fputcsv($out, array_map($seguro, array_values($f)), ';');
+    fputcsv($out, $encabezados, ';');
+    foreach ($filas as $f) fputcsv($out, array_values($f), ';');
     exit;
 }

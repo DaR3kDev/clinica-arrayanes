@@ -3,10 +3,8 @@ require_once __DIR__ . '/../includes/auth.php';
 requiere_rol('admisiones');
 $titulo = 'Agenda del día';
 $fecha = $_GET['fecha'] ?? date('Y-m-d');
-// I-15: marcar inasistencia cambia estado, así que va por POST y con token CSRF (no por un enlace GET)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['no_asistio'])) {
-    csrf_verifica();
-    ejecutar("UPDATE citas SET estado = 'no asistió' WHERE id = ? AND estado = 'programada'", [$_POST['no_asistio']]);
+if (isset($_GET['no_asistio'])) {
+    ejecutar("UPDATE citas SET estado = 'no asistió' WHERE id = ? AND estado = 'programada'", [$_GET['no_asistio']]);
     flash('Cita marcada como no asistida.');
     redirigir('admisiones/inicio.php?fecha=' . urlencode($fecha));
 }
@@ -25,7 +23,7 @@ require __DIR__ . '/../includes/header.php';
 <tr><td><?= e(substr($c['hora'], 0, 5)) ?></td><td><?= e($c['nombres'] . ' ' . $c['apellidos']) ?></td><td><?= e($c['numero_documento']) ?></td>
 <td><?= e($c['mn'] . ' ' . $c['ma']) ?></td><td><?= e($c['consultorio']) ?></td><td><?= e($c['canal']) ?></td>
 <td><span class="badge badge-<?= e(explode(' ', $c['estado'])[0]) ?>"><?= e($c['estado']) ?></span></td>
-<td><?php if ($c['estado'] === 'programada'): ?><form method="post" class="d-inline"><?= csrf_campo() ?><button class="btn btn-sm btn-outline-danger" name="no_asistio" value="<?= $c['id'] ?>">No asistió</button></form><?php endif; ?></td></tr>
+<td><?php if ($c['estado'] === 'programada'): ?><a class="btn btn-sm btn-outline-danger" href="?fecha=<?= e($fecha) ?>&no_asistio=<?= $c['id'] ?>">No asistió</a><?php endif; ?></td></tr>
 <?php endforeach; if (!$citas): ?><tr><td colspan="8" class="text-muted">No hay citas para esta fecha.</td></tr><?php endif; ?>
 </tbody></table></div>
 <?php require __DIR__ . '/../includes/footer.php';

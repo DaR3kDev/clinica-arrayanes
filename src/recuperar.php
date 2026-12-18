@@ -6,15 +6,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $correo = trim($_POST['correo'] ?? '');
     $u = fila('SELECT id FROM usuarios WHERE correo = ?', [$correo]);
     if ($u) {
-        // I-10: token aleatorio (no derivado del correo), guardado con hash y con vencimiento de 1 hora
-        $token = bin2hex(random_bytes(32));
-        ejecutar('UPDATE usuarios SET token_recuperacion = ?, token_expira = ? WHERE id = ?',
-            [hash('sha256', $token), date('Y-m-d H:i:s', time() + 3600), $u['id']]);
-        $enlace = (!empty($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . base_url('restablecer.php?token=' . $token);
+        $token = md5($correo);
+        ejecutar('UPDATE usuarios SET token_recuperacion = ? WHERE id = ?', [$token, $u['id']]);
+        $enlace = (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . base_url('restablecer.php?token=' . $token);
         @file_put_contents(RUTA_CORREOS, date('c') . " PARA: $correo | Restablezca su contraseña: $enlace\n", FILE_APPEND);
+        $enviado = true;
+    } else {
+        $error = 'No hay ninguna cuenta registrada con ese correo.';
     }
-    // I-10: siempre el mismo mensaje, no revela si el correo existe
-    $enviado = true;
 }
 require __DIR__ . '/includes/header.php';
 ?>

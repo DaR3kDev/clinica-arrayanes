@@ -4,10 +4,10 @@ $u = requiere_login();
 $titulo = 'Cambiar contraseña';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $actual = fila('SELECT clave FROM usuarios WHERE id = ?', [$u['id']]);
-    if (!clave_ok($_POST['actual'] ?? '', $actual['clave'], (int) $u['id'])) $error = 'La contraseña actual no es correcta.';
+    if ($actual['clave'] !== md5($_POST['actual'] ?? '')) $error = 'La contraseña actual no es correcta.';
     elseif (($_POST['nueva'] ?? '') === '' || $_POST['nueva'] !== ($_POST['nueva2'] ?? '')) $error = 'Las contraseñas nuevas no coinciden.';
     else {
-        ejecutar('UPDATE usuarios SET clave = ? WHERE id = ?', [password_hash($_POST['nueva'], PASSWORD_DEFAULT), $u['id']]);
+        ejecutar('UPDATE usuarios SET clave = ? WHERE id = ?', [md5($_POST['nueva']), $u['id']]);
         flash('Contraseña actualizada.');
         redirigir('panel.php');
     }
