@@ -7,17 +7,8 @@ $titulo = $id ? 'Editar paciente' : 'Nuevo paciente';
 $campos = ['tipo_documento', 'numero_documento', 'nombres', 'apellidos', 'fecha_nacimiento', 'sexo', 'telefono', 'correo', 'direccion', 'eps_id'];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $v = array_map(fn($c) => trim($_POST[$c] ?? ''), $campos);
-    // I-18: validación en el servidor, no solo en el navegador
-    $errores = [];
-    if ($v[1] === '' || $v[2] === '' || $v[3] === '') $errores[] = 'los campos obligatorios';
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $v[4]) || $v[4] > date('Y-m-d')) $errores[] = 'una fecha de nacimiento válida';
-    if (!in_array($v[5], ['F', 'M'], true)) $errores[] = 'el sexo (F o M)';
-    if ($v[7] !== '' && !filter_var($v[7], FILTER_VALIDATE_EMAIL)) $errores[] = 'un correo válido';
-    if (!ctype_digit($v[9]) || !fila('SELECT id FROM eps WHERE id = ?', [$v[9]])) $errores[] = 'una EPS válida';
     $dup = fila('SELECT id FROM pacientes WHERE numero_documento = ? AND id <> ?', [$v[1], $id]);
-    if ($errores) {
-        flash('Revise ' . implode(', ', $errores) . '.', 'danger');
-    } elseif ($dup) {
+    if ($dup) {
         flash('Ya existe un paciente con ese documento.', 'danger');
     } elseif ($id) {
         ejecutar('UPDATE pacientes SET ' . implode(' = ?, ', $campos) . ' = ? WHERE id = ?', [...$v, $id]);

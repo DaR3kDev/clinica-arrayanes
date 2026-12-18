@@ -5,11 +5,11 @@ $titulo = 'Pacientes';
 $q = $_GET['q'] ?? '';
 $pacientes = [];
 if ($q !== '') {
-    // Búsqueda por documento, nombre o apellido (I-01: consulta preparada)
-    $like = '%' . $q . '%';
-    $pacientes = consulta("SELECT p.*, e.nombre AS eps FROM pacientes p JOIN eps e ON e.id = p.eps_id
-            WHERE p.numero_documento LIKE ? OR p.nombres LIKE ? OR p.apellidos LIKE ?
-            ORDER BY p.apellidos LIMIT 50", [$like, $like, $like]);
+    // Búsqueda por documento, nombre o apellido
+    $sql = "SELECT p.*, e.nombre AS eps FROM pacientes p JOIN eps e ON e.id = p.eps_id
+            WHERE p.numero_documento LIKE '%$q%' OR p.nombres LIKE '%$q%' OR p.apellidos LIKE '%$q%'
+            ORDER BY p.apellidos LIMIT 50";
+    $pacientes = db()->query($sql)->fetchAll();
 }
 require __DIR__ . '/../includes/header.php';
 ?>

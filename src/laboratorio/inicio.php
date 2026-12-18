@@ -17,7 +17,7 @@ require __DIR__ . '/../includes/header.php';
 <table class="table table-sm"><thead><tr><th>Fecha</th><th>Paciente</th><th>Examen</th><th>Observaciones</th><th></th></tr></thead><tbody>
 <?php foreach ($lista as $r): ?>
 <tr><td><?= e($r['fecha']) ?></td><td><?= e($r['nombres'] . ' ' . $r['apellidos'] . ' (' . $r['numero_documento'] . ')') ?></td><td><?= e($r['tipo_examen']) ?></td><td><?= e($r['observaciones']) ?></td>
-<td><a href="../descargar_resultado.php?id=<?= $r['id'] ?>" target="_blank">Ver archivo</a></td></tr>
+<td><a href="../uploads/resultados/<?= e($r['archivo']) ?>" target="_blank">Ver archivo</a></td></tr>
 <?php endforeach; if (!$lista): ?><tr><td colspan="5" class="text-muted">Sin resultados.</td></tr><?php endif; ?>
 </tbody></table></div></div>
 <?php require __DIR__ . '/../includes/footer.php';

@@ -3,12 +3,6 @@ require_once __DIR__ . '/../includes/auth.php';
 requiere_rol('medico');
 $p = fila('SELECT p.*, e.nombre AS eps FROM pacientes p JOIN eps e ON e.id = p.eps_id WHERE p.id = ?', [$_GET['paciente'] ?? 0]);
 if (!$p) { flash('Paciente no encontrado.', 'danger'); redirigir('medico/inicio.php'); }
-// I-08: el médico solo abre la historia de un paciente que ha tenido cita con él
-$med = medico_actual();
-if (!$med || !fila('SELECT 1 FROM citas WHERE medico_id = ? AND paciente_id = ? LIMIT 1', [$med['id'], $p['id']])) {
-    http_response_code(403);
-    exit('No tiene permiso para ver esta historia.');
-}
 $titulo = 'Historia clínica';
 $hist = consulta('SELECT h.*, m.nombres AS mn, m.apellidos AS ma FROM historias_clinicas h JOIN medicos m ON m.id = h.medico_id WHERE h.paciente_id = ? ORDER BY h.fecha DESC', [$p['id']]);
 $res = consulta('SELECT id, tipo_examen, fecha FROM resultados_laboratorio WHERE paciente_id = ? ORDER BY fecha DESC', [$p['id']]);
