@@ -1,7 +1,9 @@
 <?php
 // Configuración general de Arrayanes Citas
-// TODO: cambiar antes de pasar a producción
-ini_set('display_errors', '1');
+// I-03: los errores no se muestran en la página; se registran. Para ver
+// errores en desarrollo, poner APP_DEBUG=1 en el entorno (nunca en producción).
+ini_set('display_errors', getenv('APP_DEBUG') === '1' ? '1' : '0');
+ini_set('log_errors', '1');
 error_reporting(E_ALL);
 date_default_timezone_set('America/Bogota');
 

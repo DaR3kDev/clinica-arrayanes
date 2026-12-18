@@ -6,10 +6,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $usuario = trim($_POST['usuario'] ?? '');
     $clave = $_POST['clave'] ?? '';
     $u = fila('SELECT u.*, r.nombre AS rol FROM usuarios u JOIN roles r ON r.id = u.rol_id WHERE u.usuario = ?', [$usuario]);
-    if (!$u) {
-        $error = 'El usuario no existe.';
-    } elseif ($u['clave'] !== md5($clave)) {
-        $error = 'La contraseña es incorrecta.';
+    if (!$u || $u['clave'] !== md5($clave)) {
+        $error = 'Usuario o contraseña incorrectos.'; // I-11: no revela si el usuario existe
     } elseif (!$u['activo']) {
         $error = 'El usuario está inactivo.';
     } else {
